@@ -3,23 +3,25 @@
 @echo off
 setlocal
 
-set PRESET_SUFFIX=""
+cd /d "%~dp0" || exit /b 1
+set "PRESET_SUFFIX="
 
 if "%~1"=="ci" (
-    set PRESET_SUFFIX="-ci"
+    set "PRESET_SUFFIX=-ci"
 )
 
 : Fetch dependencies.
-call %~dp0\setup.bat
+call ".\setup.bat"
+if errorlevel 1 exit /b 1
 
 : Configuration.
 set PRESET=windows-vs2022%PRESET_SUFFIX%
 set TOOLSET=host=x86
-set CMAKE_EXE=%~dp0\tools\.packman\cmake\bin\cmake.exe
+set "CMAKE_EXE=tools\.packman\cmake\bin\cmake.exe"
 
 : Configure solution by running cmake.
 echo Configuring Visual Studio solution ...
-%CMAKE_EXE% --preset %PRESET% -T %TOOLSET%
+"%CMAKE_EXE%" --preset %PRESET% -T %TOOLSET%
 if errorlevel 1 (
     echo Failed to configure solution!
     exit /b 1

@@ -3,7 +3,8 @@
 @echo off
 setlocal
 
-set PACKMAN=%~dp0\tools\packman\packman.cmd
+cd /d "%~dp0" || exit /b 1
+set "PACKMAN=tools\packman\packman.cmd"
 set PLATFORM=windows-x86_64
 
 echo Updating git submodules ...
@@ -13,18 +14,18 @@ if errorlevel 1 (
     echo Cannot find git on PATH! Please initialize submodules manually and rerun.
     exit /b 1
 ) ELSE (
-    git submodule sync --recursive
-    git submodule update --init --recursive
+    git submodule sync --recursive || exit /b 1
+    git submodule update --init --recursive || exit /b 1
 )
 
 echo Fetching dependencies ...
 
-call %PACKMAN% pull --platform %PLATFORM% %~dp0\dependencies.xml
+call "%PACKMAN%" pull --platform %PLATFORM% dependencies.xml
 if errorlevel 1 goto error
 
-if not exist %~dp0\.vscode\ (
+if not exist ".vscode\" (
     echo Setting up VS Code workspace ...
-    xcopy %~dp0\.vscode-default\ %~dp0\.vscode\ /y
+    xcopy ".vscode-default\*" ".vscode" /i /y || exit /b 1
 )
 
 exit /b 0
